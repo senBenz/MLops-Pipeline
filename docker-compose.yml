@@ -1,0 +1,15 @@
+services:
+  zenml_server:
+    container_name: zenMl_server2
+    image: zenmldocker/zenml-server
+    ports:
+      - "8080:8080"
+    networks:
+      - agent
+    volumes:
+      - zenml_data_git_ai_agent:/zenml/.config
+volumes:
+  zenml_data_git_ai_agent:
+networks:
+  agent:
+    driver: bridge
