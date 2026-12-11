@@ -7,7 +7,16 @@ authors = [
     { name = "hamdane1548", email = "oussamahamdane80@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "fastapi>=0.165.2",
+    "langgraph>=1.2.25",
+    "loguru>=0.8.0",
+    "pandas>=3.1.2",
+    "pydantic>=2.12.5",
+    "pydantic-settings>=2.16.4",
+    "uvicorn>=0.56.0",
+    "zenml>=0.99.0",
+]
 
 [project.scripts]
 agent-data = "agent_data:main"
