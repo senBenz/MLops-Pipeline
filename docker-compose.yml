@@ -8,8 +8,23 @@ services:
       - agent
     volumes:
       - zenml_data_git_ai_agent:/zenml/.config
+  minio:
+    image: minio/minio
+    container_name: minio
+    environment:
+      - MINIO_ROOT_USER=abcd
+      - MINIO_ROOT_PASSWORD=abcd2345
+      - MINIO_DEFAULT_BUCKETS=buck1
+    networks:
+      - agent
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
 volumes:
   zenml_data_git_ai_agent:
+  minio_data:
 networks:
   agent:
     driver: bridge
