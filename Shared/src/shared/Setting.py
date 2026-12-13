@@ -3,6 +3,12 @@ from loguru import logger as log
 from zenml.client import Client
 class Settings(BaseSettings):
     LLMPROVIDER: str
+    LOCALSTACK_AUTH_TOKEN: str
+    AWS_DEFAULT_REGION: str
+    AWS_ACCESS_KEY_ID: str
+    AWS_SECRET_ACCESS_KEY: str
+    S3_ENDPOINT_URL: str
+    S3_BUCKET_NAME: str
     model_config = SettingsConfigDict(env_file=".env",env_file_depth="utf-8")
     @classmethod
     def load_env(cls)->"Settings":
@@ -30,7 +36,6 @@ class Settings(BaseSettings):
              log.error(f"error when try export the env into ZenMl {error}")
 
 
-        
          
     
                
