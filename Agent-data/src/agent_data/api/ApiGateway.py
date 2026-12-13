@@ -33,6 +33,6 @@ class Apigateway:
             log.error(f"error when try to init the api gateway of the agent data {error}")
     # ------ run the api gateway function -------- #
     def run_api_gateway(self):
-        uvicorn.run("agent_data.api.ApiGateway.py:app",host="0.0.0.0", port=8000, reload=True, use_colors=False)
+        uvicorn.run("agent_data.api.ApiGateway:app",host="0.0.0.0", port=8000, reload=True, use_colors=False)
        
        
