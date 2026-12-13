@@ -1,7 +1,7 @@
 services:
   zenml_server:
-    container_name: zenMl_server
-    image: zenmldocker/zenml-server:0.96.1
+    container_name: zenMl_server2
+    image: zenmldocker/zenml-server
     ports:
       - "8080:8080"
     networks:
