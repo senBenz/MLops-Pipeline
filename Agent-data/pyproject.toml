@@ -7,7 +7,9 @@ authors = [
     { name = "hamdane1548", email = "oussamahamdane80@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "shared",
+]
 
 [project.scripts]
 agent-data = "agent_data:main"
@@ -15,3 +17,6 @@ agent-data = "agent_data:main"
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.sources]
+shared = { path = "../shared", editable = true }
