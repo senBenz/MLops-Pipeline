@@ -51,3 +51,25 @@ def test_registry_versions_and_production_pointer(storage):
 
     assert registry.production()["version"] == 2
     assert registry.list_versions() == [1, 2]
+
+
+def test_agent_credentials_are_read_from_the_env_file(tmp_path, monkeypatch):
+    from agentops.shared.settings import Settings
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("AGENTOPS_UI_ACCESS_KEY", raising=False)
+    monkeypatch.delenv("AGENTOPS_UI_SECRET_KEY", raising=False)
+    (tmp_path / ".env").write_text("AGENTOPS_UI_ACCESS_KEY=ui-user\nAGENTOPS_UI_SECRET_KEY=s3cret\n")
+
+    assert Settings().credentials_for("ui") == ("ui-user", "s3cret")
+
+
+def test_environment_variables_take_precedence_over_the_env_file(tmp_path, monkeypatch):
+    from agentops.shared.settings import Settings
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text("AGENTOPS_UI_ACCESS_KEY=from-file\nAGENTOPS_UI_SECRET_KEY=from-file\n")
+    monkeypatch.setenv("AGENTOPS_UI_ACCESS_KEY", "from-env")
+    monkeypatch.setenv("AGENTOPS_UI_SECRET_KEY", "from-env")
+
+    assert Settings().credentials_for("ui") == ("from-env", "from-env")

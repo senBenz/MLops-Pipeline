@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from dotenv import dotenv_values
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AGENTS = ("data", "training", "qa", "gate", "release", "ui")
@@ -54,7 +55,13 @@ class Settings(BaseSettings):
         if agent not in AGENTS:
             raise ValueError(f"unknown agent '{agent}'")
         prefix = f"AGENTOPS_{agent.upper()}_"
-        access, secret = os.environ.get(prefix + "ACCESS_KEY"), os.environ.get(prefix + "SECRET_KEY")
+        env_file = self.model_config.get("env_file")
+        file_values = dotenv_values(env_file) if env_file and Path(env_file).is_file() else {}
+
+        def lookup(name: str) -> str | None:  # environment first, then .env, like the other settings
+            return os.environ.get(name) or file_values.get(name)
+
+        access, secret = lookup(prefix + "ACCESS_KEY"), lookup(prefix + "SECRET_KEY")
         if not access or not secret:
             raise RuntimeError(f"missing {prefix}ACCESS_KEY / {prefix}SECRET_KEY for the {agent} agent")
         return access, secret
