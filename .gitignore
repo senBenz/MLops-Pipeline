@@ -32,3 +32,4 @@ report/build/
 *.log
 data/batches/
 experiments/results/state-*/
+var-*/
