@@ -2,7 +2,7 @@
 #   cp .env.example .env && docker compose up -d
 services:
   minio:
-    image: minio/minio:latest
+    image: pgsty/minio:latest  # official MinIO images are no longer published; community build of the same source
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
@@ -15,7 +15,7 @@ services:
       retries: 20
 
   minio-init:
-    image: minio/mc:latest
+    image: pgsty/mc:latest
     depends_on:
       minio: {condition: service_healthy}
     env_file: .env
