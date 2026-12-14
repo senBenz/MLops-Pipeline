@@ -1,71 +1,34 @@
-<<<<<<< HEAD
 # Python
 __pycache__/
 *.py[cod]
 *.egg-info/
-dist/
-build/
-=======
-
-# Python cache files (all subfolders)
-__pycache__/
-**/__pycache__/
-*.py[cod]
-*$py.class
-
-# Python test and runtime caches
 .pytest_cache/
-**/.pytest_cache/
-.mypy_cache/
-**/.mypy_cache/
 .ruff_cache/
-**/.ruff_cache/
-.tox/
-.nox/
-
-# Python build and packaging
-*.egg-info/
+.mypy_cache/
+.coverage
+htmlcov/
 dist/
 build/
-.eggs/
-wheels/
-pip-wheel-metadata/
->>>>>>> shared
 
-# Virtual environments
+# Environments and secrets
 .venv/
-venv/
-env/
-
-# Environment variables
 .env
 .env.*
+!.env.example
 
-# Jupyter
-.ipynb_checkpoints/
-<<<<<<< HEAD
-=======
-**/.ipynb_checkpoints/
->>>>>>> shared
+# Local runtime data (pipeline state, local storage, MLflow files)
+var/
+mlruns/
+mlartifacts/
 
-# IDE
+# LaTeX build output (the final PDF is committed separately)
+report/build/
+
+# Tools and OS
 .idea/
 .vscode/
-
-# OS
-<<<<<<< HEAD
 .DS_Store
-=======
-.DS_Store
-
-# Coverage and test reports
-.coverage
-.coverage.*
-htmlcov/
-coverage.xml
-nosetests.xml
-
-# Logs
+.claude-flow/
 *.log
-logs/
->>>>>>> shared
+data/batches/
+experiments/results/state-*/
