@@ -1,0 +1,12 @@
+We built a multi-agent MLOps pipeline that meets the brief's constraints: five agents with their own tools and storage rights, a declarative quality gate, a human approval that is enforced by code (the Release agent refuses to run without one) and by infrastructure (only the Release agent holds the cluster context; only it may write the production pointer), canary deployment with rollback, a model registry with full lineage in MinIO, a tracking and approval interface, and a CI/CD workflow whose release job waits for a reviewer.
+
+Running the same agents under an agentic and a classic orchestration on six scenarios shows that the decisions that matter (reject a biased model, flag drift, stop on malformed data) came from the declarative checks, in both modes. The LLM's own choices were valid but sometimes worse than fixed rules (a less accurate model family; impossible values kept in a corrupted batch), at roughly nine times the wall time. The agentic orchestration earns its place through structure and traceability; the LLM is useful as a bounded advisor, not as a decision maker for promotion.
+
+\paragraph{Perspectives.}
+\begin{itemize}
+  \item \textbf{Post-cleaning data contract.} Add rules that the clean dataset must satisfy whoever wrote the plan (no impossible value, bounded share of dropped rows), so a weak LLM plan is rejected like a weak model.
+  \item \textbf{Score the LLM's proposals.} Let the Training agent compare its proposal with the default by cross-validation and keep the better one, turning the LLM into a search heuristic instead of a single guess.
+  \item \textbf{Mitigation, not only measurement.} Add a fairness-aware training option (e.g.\ Fairlearn's threshold optimiser) that the Training agent can choose when the gate rates a model high risk on fairness.
+  \item \textbf{Production monitoring.} Close the loop by running the drift check on live requests and opening a new run when drift is detected.
+  \item \textbf{A larger study.} More datasets, larger models and non-zero temperature, to measure the variance of agentic decisions; this comparison could be the basis of a short paper.
+\end{itemize}

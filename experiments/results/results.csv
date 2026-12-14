@@ -1,0 +1,25 @@
+mode,repeat,scenario,status,outcome,expected,correct,gate,failed_rules,rows_in,rows_kept,invalid_rows_left,plan_by,model,config_by,tests_by,accuracy,roc_auc,parity_gap,seconds,llm_prompts,llm_seconds,error
+classic,1,batch_1,deployed,deployed,deployed,True,high_risk,fairness_target,29305,29285,0,rules,gradient_boosting,rules,rules,0.8673,0.9238,0.2223,2.72,0,0.0,
+classic,1,batch_2,waiting_approval,review,review,True,high_risk,fairness_target,19537,19529,0,rules,gradient_boosting,rules,rules,0.8651,0.9187,0.1677,2.34,0,0.0,
+classic,1,corrupted,waiting_approval,review,review,True,high_risk,fairness_target,22468,19652,0,rules,gradient_boosting,rules,rules,0.8626,0.9219,0.1737,1.81,0,0.0,
+classic,1,biased,rejected,rejected,rejected,True,rejected,fairness_no_regression fairness_target,19537,19529,0,rules,gradient_boosting,rules,rules,0.8845,0.9347,0.2403,1.58,0,0.0,
+classic,1,drifted,waiting_approval,review_drift,review_drift,True,high_risk,fairness_target limited_drift,19537,19536,0,rules,gradient_boosting,rules,rules,0.8618,0.915,0.1741,2.03,0,0.0,
+classic,1,broken,failed,failed,failed,True,,,,,,,,,,nan,nan,nan,0.01,0,0.0,data agent failed: required columns missing: ['hours-per-week']
+agentic,1,batch_1,deployed,deployed,deployed,True,high_risk,fairness_target,29305,29284,0,llm,logistic_regression,llm,rules,0.8477,0.8991,0.2128,18.86,5,17.42,
+agentic,1,batch_2,waiting_approval,review,review,True,high_risk,fairness_target,19537,19537,0,llm,logistic_regression,llm,rules,0.846,0.8972,0.2056,14.87,4,13.29,
+agentic,1,corrupted,waiting_approval,review,review,True,high_risk,fairness_target,22468,18577,420,llm,logistic_regression,llm,rules,0.8458,0.9013,0.1512,16.85,4,15.31,
+agentic,1,biased,rejected,rejected,rejected,True,rejected,fairness_no_regression fairness_target,19537,19537,0,llm,logistic_regression,llm,rules,0.8695,0.9116,0.2354,15.2,4,13.59,
+agentic,1,drifted,waiting_approval,review_drift,review_drift,True,high_risk,fairness_target limited_drift,19537,19190,0,llm,logistic_regression,llm,rules,0.8465,0.8946,0.1834,16.26,4,13.86,
+agentic,1,broken,failed,failed,failed,True,,,,,,,,,,nan,nan,nan,0.04,0,0.0,data agent failed: required columns missing: ['hours-per-week']
+agentic,2,batch_1,deployed,deployed,deployed,True,high_risk,fairness_target,29305,29284,0,llm,logistic_regression,llm,rules,0.8477,0.8991,0.2128,19.85,5,16.95,
+agentic,2,batch_2,waiting_approval,review,review,True,high_risk,fairness_target,19537,19537,0,llm,logistic_regression,llm,rules,0.846,0.8972,0.2056,16.12,4,13.61,
+agentic,2,corrupted,waiting_approval,review,review,True,high_risk,fairness_target,22468,18577,420,llm,logistic_regression,llm,rules,0.8458,0.9013,0.1512,18.35,4,15.85,
+agentic,2,biased,rejected,rejected,rejected,True,rejected,fairness_no_regression fairness_target,19537,19537,0,llm,logistic_regression,llm,rules,0.8695,0.9116,0.2354,17.52,4,14.36,
+agentic,2,drifted,waiting_approval,review_drift,review_drift,True,high_risk,fairness_target limited_drift,19537,19190,0,llm,logistic_regression,llm,rules,0.8465,0.8946,0.1834,16.86,4,14.68,
+agentic,2,broken,failed,failed,failed,True,,,,,,,,,,nan,nan,nan,0.05,0,0.0,data agent failed: required columns missing: ['hours-per-week']
+agentic,3,batch_1,deployed,deployed,deployed,True,high_risk,fairness_target,29305,29284,0,llm,logistic_regression,llm,rules,0.8477,0.8991,0.2128,25.04,5,20.69,
+agentic,3,batch_2,waiting_approval,review,review,True,high_risk,fairness_target,19537,19537,0,llm,logistic_regression,llm,rules,0.846,0.8972,0.2056,18.51,4,15.14,
+agentic,3,corrupted,waiting_approval,review,review,True,high_risk,fairness_target,22468,18577,420,llm,logistic_regression,llm,rules,0.8458,0.9013,0.1512,21.4,4,17.97,
+agentic,3,biased,rejected,rejected,rejected,True,rejected,fairness_no_regression fairness_target,19537,19537,0,llm,logistic_regression,llm,rules,0.8695,0.9116,0.2354,18.39,4,15.37,
+agentic,3,drifted,waiting_approval,review_drift,review_drift,True,high_risk,fairness_target limited_drift,19537,19190,0,llm,logistic_regression,llm,rules,0.8465,0.8946,0.1834,17.27,4,14.71,
+agentic,3,broken,failed,failed,failed,True,,,,,,,,,,nan,nan,nan,0.06,0,0.0,data agent failed: required columns missing: ['hours-per-week']
