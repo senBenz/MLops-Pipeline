@@ -1,0 +1,1 @@
+The Release agent's logic (approval check, canary, smoke test, promotion, rollback with the production pointer unchanged) is covered by tests with a recorded fake cluster. On a real cluster it runs the same steps with \texttt{docker} and \texttt{kubectl}; the GitHub Actions release job does so on a kind cluster once a reviewer approves the \texttt{production} environment.
