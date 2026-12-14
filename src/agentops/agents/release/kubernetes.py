@@ -6,7 +6,6 @@ Progressive delivery with two Deployments behind one Service (deploy/k8s/):
 """
 
 import json
-import os
 import shlex
 import subprocess
 from pathlib import Path
@@ -51,17 +50,6 @@ class KubectlDeployer:
         text = Template((MANIFESTS / manifest).read_text()).substitute(NAMESPACE=self.namespace, **values)
         self._kubectl("apply", "-f", "-", stdin=text)
 
-    def _docker_env(self) -> dict:
-        """Point docker at minikube's daemon, so the cluster sees the image without pulling."""
-        env = dict(os.environ)
-        if self.cluster == "minikube":
-            output = self._run("minikube", "docker-env", "--shell", "bash")
-            for line in output.splitlines():
-                if line.startswith("export "):
-                    key, _, value = line[len("export "):].partition("=")
-                    env[key] = value.strip('"')
-        return env
-
     def _deployment_exists(self, track: str) -> bool:
         result = subprocess.run(["kubectl", "--context", self.context, "-n", self.namespace, "get",
                                  "deployment", f"{APP}-{track}"], capture_output=True)
@@ -69,15 +57,16 @@ class KubectlDeployer:
 
     # ---- Deployer interface used by the release agent ----
     def build_and_push(self, build_dir: Path, image: str) -> None:
-        env = self._docker_env()
-        self._run("docker", "build", "-t", image, str(build_dir), env=env)
+        """Build with the host's docker, then copy the image onto the cluster's node.
+
+        (Building inside minikube's daemon with `minikube docker-env` breaks when the host's
+        buildx builder is a container driver; loading the image works with any setup.)
+        """
+        self._run("docker", "build", "-t", image, str(build_dir))
         if self.cluster == "kind":
             self._run("kind", "load", "docker-image", image)
-            return
-        try:  # registry addon on localhost:5000 inside minikube; the image is already on the node anyway
-            self._run("docker", "push", image, env=env)
-        except RuntimeError as error:
-            log.warning(f"push to {image.split('/')[0]} failed, using the image already on the node: {error}")
+        else:
+            self._run("minikube", "image", "load", image, "-p", self.context)
 
     def deploy_canary(self, image: str) -> None:
         namespace = f"apiVersion: v1\nkind: Namespace\nmetadata:\n  name: {self.namespace}\n"
