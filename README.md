@@ -36,12 +36,36 @@ uv run agentops ui                  # http://127.0.0.1:8501: follow the run, app
 # 2. full platform: MinIO with one user per agent, MLflow, minikube
 cp .env.example .env                # then change the secrets
 docker compose up -d                # MinIO :9000 (console :9001), MLflow :5001
-minikube start && minikube addons enable registry
+minikube start                      # the release agent loads the image with `minikube image load`
 uv run agentops seed && uv run agentops ui
 ```
 
 From the command line, a paused run is approved with
 `uv run agentops decide <run id> --approve --by "Your name"`.
+
+## Check a deployment
+
+After a run is approved and the Release agent has finished, the model runs in the `agentops`
+namespace: 3 stable pods behind the `adult-income` service (the canary pod is removed after
+promotion, or after a rollback).
+
+```bash
+kubectl -n agentops get deploy,svc,pods
+kubectl -n agentops port-forward svc/adult-income 8080:80
+
+curl localhost:8080/health          # {"status":"ok","version":5}
+curl localhost:8080/version         # model, metrics, dataset version, git commit
+curl -X POST localhost:8080/predict -H 'Content-Type: application/json' -d '{"records": [{
+  "age": 38, "workclass": "Private", "education-num": 13, "marital-status": "Married-civ-spouse",
+  "occupation": "Exec-managerial", "relationship": "Husband", "capital-gain": 0,
+  "capital-loss": 0, "hours-per-week": 50, "native-country": "United-States"}]}'
+# {"version":5,"predictions":[0],"probabilities":[0.2725]}
+```
+
+`sex`, `race`, `fnlwgt` and `education` are not model features (the QA agent uses them for
+fairness and invariance tests), so a request does not need them. The release report of each run
+is in the `reports` bucket under `release/<run id>.json`, and the production pointer in
+`registry/adult-income/production.json`.
 
 ## Layout
 
