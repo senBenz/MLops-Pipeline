@@ -70,5 +70,5 @@ experiments (normal, corrupted, label-biased, drifted).
 
 ## Authors
 
-Saad Aaqil. Initial project structure, documentation and the first Data agent / backend skeleton:
-hamdane1548 (see the Git history).
+Saad Aaqil.
+hamdane1548 
