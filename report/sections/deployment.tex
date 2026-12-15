@@ -1,1 +1,24 @@
-The Release agent's logic (approval check, canary, smoke test, promotion, rollback with the production pointer unchanged) is covered by tests with a recorded fake cluster. On a real cluster it runs the same steps with \texttt{docker} and \texttt{kubectl}; the GitHub Actions release job does so on a kind cluster once a reviewer approves the \texttt{production} environment.
+We ran the full platform on a laptop: MinIO with one user per agent, the MLflow tracking server, the local LLM and a single-node minikube cluster. Before running the pipeline, we checked that the bucket policies enforce the rights of Section~3.4: of ten probe reads and writes (for example the Training agent writing \texttt{production.json}, or the Release agent reading a dataset), every one was allowed or denied as specified.
+
+An agentic run on \texttt{batch\_1} reached the gate in 20\,s (4 LLM questions), was rated high risk (fairness target) and waited. After a person approved it in the web interface, the Release agent deployed model v3 (Table~\ref{tab:release}).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lcr}
+\toprule
+Release step & Result & Seconds\\
+\midrule
+Build the image (FastAPI app, model, metadata) & ok & 182.6\\
+Deploy the canary (1 of 4 pods) & ok & 6.2\\
+Smoke test the canary (health, 5 predictions, latency 97\,ms) & ok & 0.4\\
+Promote to stable (rolling update of 3 pods) & ok & 5.7\\
+Remove the canary & ok & 0.1\\
+\bottomrule
+\end{tabular}
+\caption{Real release on minikube, from the release report written by the agent (\file{reports/release/<run>.json}). The image build dominates; it includes installing pinned scikit-learn and pandas in a clean image.}
+\label{tab:release}
+\end{table}
+
+After the release, the \texttt{agentops} namespace holds three stable pods on image \texttt{adult-income:v3}, the canary is gone, and the registry's production pointer records the version, the image, the approver and both timestamps.
+
+The first two release attempts failed, which exercised the failure path for real. The agent built the image inside minikube's Docker daemon, where the host's BuildKit builder (a container driver) cannot start. Both times the pipeline stopped at the build step, marked the run failed and notified, and the cluster and the production pointer were left unchanged. We now build with the host's Docker and copy the image onto the node (\texttt{minikube image load}, or \texttt{kind load} in CI), and a test fixes the command sequence.
