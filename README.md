@@ -18,8 +18,6 @@ has Kubernetes access, and it refuses to run without a recorded approval. The ag
 local LLM (Ollama, `qwen2.5:3b`) for their decisions; every answer is validated and replaced by a
 fixed rule when invalid. The same steps also run as a classic script without LLM, for comparison.
 
-Report: [`report/AgentOps-report.pdf`](report/AgentOps-report.pdf).
-
 ## Run it
 
 Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/); Docker and minikube for deployment;
@@ -58,7 +56,6 @@ From the command line, a paused run is approved with
 | `config/` | `gate_rules.yaml`, `qa_config.yaml` |
 | `deploy/` | Kubernetes manifests, MinIO policies |
 | `experiments/compare.py` | agentic vs classic comparison |
-| `report/` | LaTeX report (`tectonic report/main.tex`) |
 
 ## CI/CD
 

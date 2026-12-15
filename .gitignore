@@ -33,3 +33,6 @@ report/build/
 data/batches/
 experiments/results/state-*/
 var-*/
+
+# the report is kept locally, not published
+report/
