@@ -105,8 +105,12 @@ def _row(mode: str, repeat: int, scenario: str, run: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--tables-only", action="store_true", help="rebuild the LaTeX tables from results.csv")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
+    if args.tables_only:
+        write_latex(load_rows())
+        return
 
     rows = run_mode("classic", 1, llm=None)
     llm = default_llm()
@@ -123,12 +127,28 @@ def main() -> None:
                               "llm_prompts"]].to_string(index=False))
 
 
+def load_rows() -> list[dict]:
+    frame = pd.read_csv(OUT / "results.csv", keep_default_na=False)
+    numeric = ["accuracy", "roc_auc", "parity_gap", "seconds", "llm_prompts", "llm_seconds", "rows_kept"]
+    for column in numeric:
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    frame["correct"] = frame["correct"].astype(str) == "True"
+    return frame.to_dict("records")
+
+
 def write_latex(rows: list[dict]) -> None:
+    """Tables for the report (in French)."""
     GENERATED.mkdir(parents=True, exist_ok=True)
-    names = {"batch_1": "Batch 1 (first model)", "batch_2": "Batch 2 (normal)", "corrupted": "Corrupted",
-             "biased": "Label-biased", "drifted": "Drifted", "broken": "Missing column"}
-    outcome_text = {"deployed": "deployed", "review": "human review", "review_drift": "review, drift flagged",
-                    "rejected": "rejected", "failed": "stopped"}
+    names = {"batch_1": "Lot 1 (premier modèle)", "batch_2": "Lot 2 (normal)", "corrupted": "Corrompu",
+             "biased": "Étiquettes biaisées", "drifted": "Dérive", "broken": "Colonne manquante"}
+    outcome_text = {"deployed": "déployé", "review": "revue humaine", "review_drift": "revue, dérive signalée",
+                    "rejected": "rejeté", "failed": "arrêté"}
+    modes = {"classic": "classique", "agentic": "agentique"}
+    model_names = {"gradient_boosting": "gradient boosting", "logistic_regression": "régression logistique",
+                   "random_forest": "forêt aléatoire"}
+
+    def num(value: float, digits: int) -> str:
+        return f"{value:.{digits}f}".replace(".", "{,}")
 
     lines = []
     for scenario in ["batch_1", *SCENARIOS]:
@@ -137,7 +157,7 @@ def write_latex(rows: list[dict]) -> None:
         agentic_outcomes = sorted({outcome_text[r["outcome"]] for r in agentic})
         correct = sum(r["correct"] for r in agentic)
         lines.append(f"{names[scenario]} & {outcome_text[classic['outcome']]} & "
-                     f"{', '.join(agentic_outcomes)} & {'yes' if classic['correct'] else 'no'} & "
+                     f"{', '.join(agentic_outcomes)} & {'oui' if classic['correct'] else 'non'} & "
                      f"{correct}/{len(agentic)} \\\\")
     (GENERATED / "outcomes.tex").write_text("\n".join(lines) + "\n")
 
@@ -149,17 +169,18 @@ def write_latex(rows: list[dict]) -> None:
     for scenario in ["batch_1", "batch_2", "corrupted", "drifted"]:
         for mode in ("classic", "agentic"):
             subset = [r for r in rows if r["mode"] == mode and r["scenario"] == scenario]
-            models = sorted({r["model"].replace("_", " ") for r in subset if r["model"]})
-            lines.append(f"{names[scenario]} & {mode} & {', '.join(models)} & {mean([r['accuracy'] for r in subset]):.3f} & "
-                         f"{mean([r['roc_auc'] for r in subset]):.3f} & {mean([r['parity_gap'] for r in subset]):.3f} & "
+            models = sorted({model_names.get(r["model"], r["model"]) for r in subset if r["model"]})
+            lines.append(f"{names[scenario]} & {modes[mode]} & {', '.join(models)} & "
+                         f"{num(mean([r['accuracy'] for r in subset]), 3)} & {num(mean([r['roc_auc'] for r in subset]), 3)} & "
+                         f"{num(mean([r['parity_gap'] for r in subset]), 3)} & "
                          f"{mean([r['rows_kept'] for r in subset]):.0f} \\\\")
     (GENERATED / "quality.tex").write_text("\n".join(lines) + "\n")
 
     lines = []
     for mode in ("classic", "agentic"):
         subset = [r for r in rows if r["mode"] == mode and r["scenario"] != "broken"]
-        lines.append(f"{mode.capitalize()} & {mean([r['seconds'] for r in subset]):.1f} & "
-                     f"{mean([r['llm_prompts'] for r in subset]):.1f} & {mean([r['llm_seconds'] for r in subset]):.1f} & "
+        lines.append(f"{modes[mode].capitalize()} & {num(mean([r['seconds'] for r in subset]), 1)} & "
+                     f"{num(mean([r['llm_prompts'] for r in subset]), 1)} & {num(mean([r['llm_seconds'] for r in subset]), 1)} & "
                      f"{sum(r['correct'] for r in rows if r['mode'] == mode)}/{sum(1 for r in rows if r['mode'] == mode)} \\\\")
     (GENERATED / "cost.tex").write_text("\n".join(lines) + "\n")
 
